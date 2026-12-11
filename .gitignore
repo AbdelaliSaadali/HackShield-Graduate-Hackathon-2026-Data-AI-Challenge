@@ -37,10 +37,15 @@ kaggle.json
 .vscode/
 .idea/
 
-# Large local design assets
+# Images are ignored by default (raw exports, dataset photos, generated figures, report working assets).
 *.png
+# Exceptions: curated, size-optimised documentation images only. They contain no dataset photographs.
+!docs/assets/screenshots/*.png
+!docs/architecture/diagrams/*.png
+!docs/assets/ocr/*.png
 
 # Generated run outputs (recreate with `make demo`)
 results/
 
+# Local, non-public working notes
 ADMINS7_MASTER_CONTEXT.md

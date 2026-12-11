@@ -6,10 +6,10 @@ are analysed (by the unchanged geometry analyser, `extractors/vision.py`).
 
 ## What it is
 
-- **Model:** team reLU's YOLO26s fine-tuned on VehiDE (`MEDBOUAYOUNE/...@84ab55cc`, `models/vehide_yolo26s.pt`,
+- **Model:** a third-party YOLO26s fine-tuned on VehiDE (`MEDBOUAYOUNE/...@84ab55cc`, `models/vehide_yolo26s.pt`,
   sha256 `15927588…0cdfb`), exported by us to ONNX with the one-to-many head in a disposable Colab VM.
   The pinned file is `vehide_yolo26s_o2m.onnx`, sha256 `1ba9eb619bebd965847d37a1f1ec67c9a187c2b77d443d85652b62dad79d6df3`.
-- **Why this model:** it won the fair comparison against TwinNeurons' YOLO11n on the VehiDE held-out test
+- **Why this model:** it won a comparison against a published YOLO11n on the VehiDE held-out test
   (mAP50 0.496 vs 0.441, paired Δ +0.055 [+0.044, +0.068]): [training/vehide-detector-comparison.md](training/vehide-detector-comparison.md).
 - **Code:** `app/vision/yolo_onnx.py` (shared adapter, also used by the benchmark harness), `app/vision/raster.py`
   (input validation, inference, evidence value), the `VisionExtractor` raster branch, the gateway validator
@@ -71,8 +71,8 @@ From the VehiDE held-out test (2,322 images, all damaged):
   a non-AGPL stack (for example RF-DETR, Apache-2.0, for which `training/` already has a Colab kit).
 - **VehiDE.** Listed on Kaggle as Apache-2.0, but the archive contains no licence file and the images are
   third-party car photos. We use the official validation split **for evaluation only**, keep it under the
-  ignored `var/external/`, and never commit or redistribute images. reLU's model card notes non-commercial
+  ignored `var/external/`, and never commit or redistribute images. The model card of the weights notes non-commercial
   photo sources; confirm the rights before any commercial use of the weights.
-- **Attribution.** Model: team reLU (MEDBOUAYOUNE). Benchmark peer: team TwinNeurons (lamii21). Used with the
-  authors' permission (see docs/reuse-register.md).
+- **Attribution.** Sources, commits and licences of the model and of the benchmark reference are listed in
+  [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Used with the authors' permission.
 - **Never commit:** the `.onnx`/`.pt` files, VehiDE images, or derived image sets.

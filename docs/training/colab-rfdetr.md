@@ -1,6 +1,11 @@
-# Training the damage detector in Google Colab (M3.4)
+# RF-DETR training kit for Google Colab
 
-`training/colab/vericlaim_rfdetr_vehide.ipynb` trains **our own** RF-DETR damage detector on VehiDE in your
+> **Status: training kit only. RF-DETR training was not completed.** The notebook was never run to the end, so no
+> RF-DETR model exists and none is used by VeriClaim. The optional damage detector in the application is a
+> third-party YOLO26s model ([vision-raster-detector.md](../vision-raster-detector.md)). This kit is the planned
+> route to a licence-clean (Apache-2.0) detector.
+
+`training/colab/vericlaim_rfdetr_vehide.ipynb` is designed to train an RF-DETR damage detector on VehiDE in a
 Colab account. It evaluates the model on a held-out split, exports it to ONNX, and checks the ONNX file with the
 **same ONNX Runtime version the Mac uses**. You then import the result on the Mac with one command.
 
@@ -8,11 +13,11 @@ PyTorch, rfdetr and onnx are installed **only inside the Colab VM**. The Mac `.v
 `numpy==2.3.5` and `Pillow==13.0.0` (the `[vision]` extra, +169 MB measured). No torch wheel exists for this Mac
 (Intel macOS, Python 3.13).
 
-> **Status (2026-12-10):** the notebook has not been run on Colab yet; that run is yours to do.
-> - Everything it runs on the Mac side is unit-tested on this Mac (47 tests in `backend/tests/training/`): data
->   preparation, metrics, ONNX decoding, the validator, the evaluator, the Drive mirror, resume and the import.
-> - The cells that call the rfdetr library (train, export, `predict`) can only run on Colab. Smoke mode exists to
->   catch any problem there in about 25 minutes, before a full run.
+What is tested:
+- Everything the kit runs on the Mac side is unit-tested (`backend/tests/training/`): data preparation, metrics,
+  ONNX decoding, the validator, the evaluator, the Drive mirror, resume and the import.
+- The cells that call the rfdetr library (train, export, `predict`) can only run on Colab and were not run to
+  completion. Smoke mode exists to catch problems in about 25 minutes before a full run.
 
 ## 1. What you need
 
@@ -148,9 +153,9 @@ PyTorch, rfdetr and onnx are installed **only inside the Colab VM**. The Mac `.v
 **Cost** is in the model card: GPU hours × `COST_GPU_EUR_PER_HOUR` (0 on free Colab), and CPU inference
 €/1000 images from the measured p50 latency.
 
-**Comparisons.** TwinNeurons' YOLO11n reports test mAP50 0.438 on *their* split. It is AGPL-licensed and its
-split is not identical to ours, so treat it as an order of magnitude, not a head-to-head comparison. AIAC24's
-F1 0.846 classifies ground-truth crops and is not comparable at all.
+**Comparisons.** A published YOLO11n reports test mAP50 0.438 on its own split. It is AGPL-licensed and its
+split is not identical to ours, so treat it as an order of magnitude, not a head-to-head comparison. A published
+F1 of 0.846 for a crop classifier is not comparable at all.
 
 ## 7. Reproducibility
 

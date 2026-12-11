@@ -17,8 +17,7 @@ Navigation │ Claim ledger               Navigation
            │ History and audit          Assertions and evidence
 ```
 
-The design review used the [official Anthropic frontend-design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design)
-and [Frontend Craft](https://github.com/nattergabriel/frontend-craft) for typography,
+The design review checked typography,
 alignment, keyboard controls, contrast, loading and empty states, and visual
 patterns to remove. The first captures led to a shorter outcome panel and
 deduplicated sources in the trace, which bring the evidence into view sooner.

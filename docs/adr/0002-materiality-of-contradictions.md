@@ -1,6 +1,6 @@
 # ADR-0002: Materiality of contradictions
 
-Status: **provisionally approved** by the team (2026-12-09). Does not change any MUST of `architecture.md`.
+Status: **provisionally approved** by the team (2026-12-09). Does not change any MUST of the [design specification V6.1](../architecture/design-specification-v6.1.md).
 
 ## Context
 CLM-SYN-004 (engine failure, policy without collision coverage) is expected `not_covered / automatic / low`,

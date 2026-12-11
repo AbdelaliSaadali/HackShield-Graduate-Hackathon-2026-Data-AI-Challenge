@@ -1,45 +1,67 @@
-# Progress tracker
+# Implementation status
 
-States: `not_started`, `in_progress`, `implemented`, `tested`, `blocked`. A row reaches `tested` only with a command and a captured result.
+Final status of VeriClaim on branch `BRANCH_Admins7` (commit `dba6a71`, 11 December 2026). This page replaces the
+milestone tracker used during development; the original milestone plans are in [archive/](archive/README.md).
 
-| Backlog | Requirement / tests | Owner | State | Test command | Result | Blocker |
-|---|---|---|---|---|---|---|
-| Plan | – | agent | implemented (approved) | – | `docs/plan/00-initial-assessment.md` | – |
-| B-01 skeleton + fixtures | FR-10 | A | tested | `make test` | fixtures sha256-pinned; `make setup` 21 s, .venv 101 MB | – |
-| B-02 domain contracts | FR-03, CT-001 | B | tested | pytest backend/tests/contracts | official schema CT-001/002/020 pass | – |
-| B-03 form extractor | FR-01, FR-02 | C | tested | pytest backend/tests/unit/test_extractors.py | pass | – |
-| B-04 TXT/PDF extractor | FR-02, CT-013/014 | C | tested | pytest backend/tests/unit/test_extractors.py backend/tests/security | pass (pypdf, injection lines quarantined) | – |
-| B-05 evidence gateway | FR-03, CT-002/003/020/022 | B | tested | pytest backend/tests/unit/test_gateway.py | pass | – |
-| B-06 policy registry/retrieval | FR-04, CT-007/019 | D | tested | pytest backend/tests/unit/test_policy.py | pass | – |
-| B-07 consistency/fraud | FR-05, CT-009..012 | B | tested | pytest backend/tests/unit/test_risk.py backend/tests/generalization | pass; ADR-0002 provisional | – |
-| B-08 blind arbiter | FR-06, CT-004 | D | tested | pytest backend/tests/security/test_blind_arbiter.py | pass (static + runtime CT-004) | – |
-| B-09 independent validator | FR-07, CT-005/006/008/019 | E | tested | pytest backend/tests/security/test_validator_rejections.py | pass (21 attack cases) | – |
-| B-10 pipeline + CLI | FR-08, FR-10, FR-11, CT-021/023 | A | tested | `make demo`; pytest backend/tests/e2e | 4/4 official cases match; ~0.5 s/case | – |
-| B-11 SVG image extractor | FR-02, FR-12 | C | tested | pytest backend/tests/unit/test_vision.py backend/tests/e2e | SVG geometry analysis in the sandbox; text never read; ADR-0002 amendment 1 | raster CV is P1 |
-| B-12 Postgres/intake/jobs | FR-09, CT-016/017/024 | A | tested | pytest backend/tests/integration/test_jobs.py backend/tests/integration/test_db_guarantees.py | leases, fencing, retries, dead letter, append-only triggers, migration roundtrip | – |
-| B-13 API/auth/RBAC | CT-015/018 | A/E | tested | pytest backend/tests/integration/test_api_security.py backend/tests/integration/test_api_claims.py | 17 paths; 401/404/role matrix; idempotency; live smoke run | – |
-| B-14 review + audit | FR-13, CT-018 | A | tested | pytest backend/tests/integration/test_review.py | overrides appended, never overwrite; hash-chained audit verified | – |
-| B-15 eval + held-out set | FR-11, FR-14 | E | not_started | – | – | – |
-| B-17 damage-model training kit (M3.4) | FR-12, FR-14 | C/E | tested (Mac side) | `pytest backend/tests/training` | 47 pass: leakage-safe VehiDE prep, metrics (AP@50 = pycocotools rule), ONNX decoder, Mac ORT validator, evaluator, Drive mirror/resume, bundle import, notebook in sync; ADR-0004 | Colab run by the owner pending |
-| B-16 security/release | CT-025/026 | E | in_progress | pytest backend/tests/security backend/tests/integration/test_api_security.py | API security suite passes; release hardening pending | – |
+Status values:
 
-## M1 summary (2026-12-09)
+- **Tested:** implemented and covered by automated backend tests that pass in the [verified run](test-results.md)
+  (`make test`). Frontend tests are run separately.
+- **Experimental:** implemented and tested, but disabled by default behind a feature flag.
+- **Not implemented:** specified in the [design specification](architecture/design-specification-v6.1.md) but not built.
 
-`make test`: 194 passed, 0 failed, coverage 86% (line+branch). `make demo`: all four official cases match `expected-results.json`, all proposals pass the independent validator. Details: README.md, docs/known-limitations.md, docs/adr/.
+## 1. Implemented and tested
 
-## M2 summary (2026-12-10, branch `BRANCH_Admins7`, local only)
+| Capability | Main code | Tests |
+|---|---|---|
+| Official fixtures pinned by SHA-256 | `contracts/official-fixtures.sha256`, `make verify-fixtures` | Run before every `make test` |
+| Domain contracts and official EvidenceStore schema | `domain/`, `evidence/snapshot.py` | `tests/contracts/` |
+| Intake validation (magic-byte typing, size limits, SVG/PDF active-content rejection) | `intake/validate.py` | `tests/security/` |
+| Form, TXT/PDF and SVG extractors in isolated child processes | `extractors/`, `sandbox.py` | `tests/unit/`, `tests/security/` |
+| Prompt-injection filter on document text | `extractors/text_safety.py` | `tests/security/`, `tests/generalization/` |
+| Evidence Gateway and provenance sidecar | `evidence/gateway.py`, `evidence/provenance.py` | `tests/unit/test_gateway.py` |
+| Pinned policy registry and clause selection | `policy/` | `tests/unit/test_policy.py` |
+| Consistency rules, materiality (ADR-0002), heuristic fraud score | `risk/` | `tests/unit/test_risk.py`, `tests/generalization/` |
+| Blind arbiter in a separate process | `decision/arbiter.py` | `tests/security/test_blind_arbiter.py` |
+| Independent validator (L0–L3, route safety) | `decision/validator.py` | `tests/security/test_validator_rejections.py` |
+| Fixed pipeline and CLI | `orchestration/pipeline.py`, `cli.py` | `tests/e2e/` (four official cases) |
+| PostgreSQL persistence with append-only triggers | `storage/`, `migrations/` | `tests/integration/test_db_guarantees.py` |
+| Durable job worker (leases, fencing, retries, dead letter) | `services/jobs.py`, `worker.py` | `tests/integration/test_jobs.py` |
+| HTTP API (18 routes), authentication, five roles, idempotency, rate limits | `api/`, `auth/` | `tests/integration/test_api_*.py` |
+| Human review (queues, overrides, segregation of duties) | `services/review.py` | `tests/integration/test_review.py` |
+| Hash-chained audit log | `storage/audit.py` | `tests/integration/` |
+| Evidence graph and audit kit | `reporting/` | `tests/unit/test_evidence_graph.py`, `tests/unit/test_audit_kit.py` |
+| Reviewer workbench (React) | `frontend/src/` | `frontend/tests/`: unit tests and Playwright browser tests, run separately from `make test` (see [vericlaim-ui.md](vericlaim-ui.md#browser-integration-tests)) |
+| Adversarial and generalisation suite | – | `tests/generalization/` |
 
-PostgreSQL persistence (Alembic `0001`, append-only triggers), FastAPI (17 paths, `docs/api.md`), bearer auth +
-RBAC, ownership checks on every claim route, review queues with appended reviewer decisions, hash-chained audit
-log, durable job worker (leases, fencing, bounded retries, dead letter), SVG vision extractor (B-11, ADR-0002
-amendment 1). Results: see the M2 report at the end of this milestone; `make test`: 301 passed, 88% coverage. `backend/tests/integration/` has 74 tests: 73 need PostgreSQL and
-1 (`test_m1_cli_still_works`) deliberately runs without it; `make test-offline` = 228 passed + 73 explicitly skipped.
-(The 6fa7608 commit message says "74 PostgreSQL integration"; the correct figure is 73.) ADR-0003 records the design. Schema: `docs/database-schema.md`.
+## 2. Experimental (feature-flagged, off by default)
 
-## M3.4 progress (2026-12-10, local only)
+| Capability | Flag | Evidence of testing |
+|---|---|---|
+| OCR for image-only PDF pages (RapidOCR 3.x) | `VERICLAIM_OCR_ENGINE=rapidocr` | Real engine in the real sandbox; 60-run evaluation ([ocr.md](ocr.md)) |
+| Raster damage detector (YOLO26s ONNX) | `VERICLAIM_RASTER_DETECTOR=relu_yolo26s_o2m` | Hash pinning, input/output validation, timeout and review-only behaviour tested; benchmark on 2,322 VehiDE images ([vision-raster-detector.md](vision-raster-detector.md)) |
 
-Colab training kit for RF-DETR on VehiDE: `training/` (6 tested modules + notebook generator),
-`training/colab/vericlaim_rfdetr_vehide.ipynb`, guide `docs/training/colab-rfdetr.md`, ADR-0004. The Mac `[vision]`
-extra (onnxruntime 1.23.2, numpy 2.3.5, Pillow 13.0.0) is in `make setup`: +169 MB, no torch. `make import-model`
-validates a Colab bundle on this Mac. Not yet done: the actual Colab run (owner), then M3.1–M3.3 backend
-integration with the trained model.
+## 3. Tooling delivered but not run to completion
+
+| Item | Status |
+|---|---|
+| RF-DETR training kit for Google Colab (`training/`, notebook) | The Mac-side modules are unit-tested (`tests/training/`). **The Colab training run was not performed, so no RF-DETR model exists.** See [training/colab-rfdetr.md](training/colab-rfdetr.md) |
+| `make eval` (held-out evaluation, backlog item B-15) | Placeholder target; no sealed held-out claim set was built |
+
+## 4. Not implemented
+
+Audio extraction; output letter generation; S3-compatible object storage; OIDC and MFA; malware scanning;
+encryption at rest; OS-level sandboxing; separate database roles; tested backups. See the
+[architecture comparison](architecture/README.md#7-specification-items-not-implemented).
+
+## 5. Future production work
+
+1. Licence-clean damage detector (for example the RF-DETR kit, Apache-2.0), with operating points chosen on a
+   validation split and false alarms measured on undamaged vehicles.
+2. Fraud-score calibration on labelled data.
+3. A sealed held-out set of realistic claims to measure decision accuracy and review rate.
+4. OCR evaluation on photographed, handwritten and tabular documents.
+5. Production hardening: identity provider with MFA, object storage with encryption, malware scanning, container
+   sandboxing, least-privilege database roles, off-site audit anchoring, tested backups, shared rate limiting.
+
+Details of each limitation: [known-limitations.md](known-limitations.md).

@@ -1,3 +1,12 @@
+> **Document status.** This is the VeriClaim V6.1 *design specification*, written on 9 December 2026 before
+> implementation. It states what the team intended to build (MUST/SHOULD/MAY requirements) and is kept as the design
+> contract, unchanged except that names of other hackathon teams are replaced by neutral labels. It is **not** a description of the delivered system: several requirements (for example
+> OIDC/MFA, object storage, malware scanning, encryption at rest, OS-level sandboxing, separate database roles and a
+> sealed held-out evaluation set) were not implemented. The implemented architecture is described in
+> [README.md](README.md) in this folder, and the implementation status in [../progress.md](../progress.md).
+> This file was previously `architecture.md` at the repository root; it was moved because that name collides
+> with the organiser's `ARCHITECTURE.md` on case-insensitive file systems.
+
 # VeriClaim - Architecture and Team Implementation Contract
 
 **Version:** 6.1 (design baseline)  
@@ -1532,7 +1541,7 @@ Canonical starter: <https://github.com/BendaoudHamza/HackShield-Graduate-Hackath
 - User-supplied *Big Data Engineering - Public Edition*, especially data quality, governance/lineage, security, observability, system design, recovery, and technology selection (chapters 20-28). Its central lesson used here is to start from workload and verifiable data quality, not from fashionable infrastructure.
 - User-supplied *Gouvernance des systemes d'information - SI* course (ENSET Mohammedia), especially management objectives, risk/performance measurement, governance frameworks and responsibility/accountability. Relevant figures appear around pages 120-130 and reference sections around pages 153-158.
 - User-supplied 23 security/design principles and system-design screenshot (idempotency, retries, transactions, backpressure, concurrency, observability, etc.).
-- Public contestant forks such as Ed_and_eddy, TwinNeurons, Softmax, IGOV, reLU and other selected branches provided architectural inspiration. **No claim is made that all 108 forks were audited**; ideas are not copied implementation artifacts and must be independently verified.
+- Public contestant forks such as public fork C, public fork E, public fork J, public fork H, public fork B and other selected branches provided architectural inspiration. **No claim is made that all 108 forks were audited**; ideas are not copied implementation artifacts and must be independently verified.
 - Industry architectures and public open-source options previously considered: Guidewire/Duck Creek-style claims workflows; fraud investigations; FastAPI, PostgreSQL, PyMuPDF, PaddleOCR, VehiDE, RF-DETR/YOLO, BM25/E5, object storage. External product names are candidates/benchmarks, not guaranteed installed components or verified production compliance.
 
 ### 27.3 Known unresolved implementation decisions

@@ -1,7 +1,11 @@
 # ADR-0004: Damage-detector training in Colab, CPU ONNX inference, model output is evidence only
 
-Status: accepted for M3.4 (2026-12-10). It implements part of the M3 plan (`docs/plan/02-m3-plan.md`, D1/D4,
-rule R1) and leaves architecture.md V6.1 unchanged.
+Status: accepted for M3.4 (2026-12-10). It implements part of the M3 plan ([archive/plan/02-m3-plan.md](../archive/plan/02-m3-plan.md), D1/D4,
+rule R1) and leaves the [design specification V6.1](../architecture/design-specification-v6.1.md) unchanged.
+
+> **Outcome (11 December 2026).** The Colab training run was not completed, so no RF-DETR model exists. The
+> inference rules of this ADR (CPU ONNX, hash pinning, output used as evidence only) apply to the third-party
+> YOLO26s detector that was integrated instead ([vision-raster-detector.md](../vision-raster-detector.md)).
 
 ## Context
 Raster damage photos need a trained detector. The development Mac (Intel i7, AMD GPU, macOS 15, Python 3.13) has

@@ -52,25 +52,31 @@ The detector demonstration uses local VehiDE test image `1f8a7eabea09f162.jpg` (
 
 The [Kaggle listing](https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection) is the source identified by the project. The [published VehiDE discussion](https://www.tandfonline.com/doi/pdf/10.1080/24751839.2024.2367387) describes Flickr and Shutterstock image licensing. Those statements do not establish redistribution rights for this particular photograph; the project report advises against redistribution. Treat screenshot 11 as internal-only until rights are cleared. No dataset or model binary is copied into this directory.
 
-## Use in the final report (`docs/report/VeriClaim_Final_Report.pdf`)
+## Use in the final report (`docs/report/VeriClaim_Final_Report.pdf`, version 2.1)
 
-Tall captures were split into sequential crops with a 120 px overlap at blank rows; crops are in
-`docs/report/assets/figures/` (`<name>_a.png`, `_b.png`, ...). Originals here are unchanged and no crop is resized
-or stretched.
+Every screenshot in this folder is used except `12-yolo-comparison.png`. Tall captures are split into sequential crops (blank-row cuts, 120 px
+overlap) in `docs/report/assets/figures/`; targeted crops and report-only figures are in `derived/`. Originals are
+unchanged; nothing is stretched (print copies are scaled proportionally at build time only).
 
 | Report figure | Source |
 |---|---|
-| Figure 1 | `ChatGPT Image Dec 10, 2026, 11_34_04 PM-1.png` (functional architecture) → `figures/arch-functional.png` |
-| Figure 2 | `ChatGPT Image Dec 10, 2026, 11_34_07 PM-2.png` (secure architecture V6) → `figures/arch-secure-v6.png` |
-| Figure 3 | `ChatGPT Image Dec 10, 2026, 11_34_09 PM-3.png` (workflow) → `figures/workflow.png`; replaces `14-claim-processing-workflow.png` |
-| Figure 4 | `01-claims-overview.png` |
-| Figure 5(a)(b) | `03-claim-001-covered.png` |
-| Figure 6(a)(b)(c) | `05-claim-003-fraud-review.png` |
-| Figure 7(a)(b) | `08-evidence-graph.png` |
-| Figures A1, A2 | `10-automated-tests.png` (earlier run, labelled as superseded), `09-security-tests.png` (first crop) |
-| Figures B1–B8 | `02`, `07-review-workspace`, `04`, `06`, `15`, `07-review-action`, `08-review-audit`, `13` (first crop of each) |
+| 1, 2, 5 | Final diagrams (root `ChatGPT Image … PM-1/2/3.png`) → `figures/arch-functional.png`, `arch-secure-v6.png`, `workflow.png` |
+| 3, 4 | Earlier iterations (`Architecture technique de VeriClaim concaténée.png`, `Architecture sécurisée de VeriClaim V6.png`), captioned with the controls they show that are not implemented |
+| 6 | `14-claim-processing-workflow.png` → `derived/14-claim-processing-workflow-card.png` |
+| 7, 8 | `01-claims-overview.png`, `02-new-claim.png` |
+| 9(a)(b) | `07-review-workspace.png` |
+| 10 | `derived/ocr-lines-overlay.png`: `13-synthetic-repair-scan.pdf` page with the recorded OCR lines of `13-ocr-evidence.json` (`make_figures.py`) |
+| 11, 12(a)(b) | `13-ocr-extraction.png` → `derived/13-ocr-summary.png`, `13-ocr-document.png`, `13-ocr-amount-zone.png` |
+| 13, 14 | `11-vehicle-damage-detection.png` → `derived/11-detection-summary.png`, `11-detection-analysis.png` |
+| 15 | `derived/yolo-detection-panel.png`: hash-verified input, recorded detections (`11-vehicle-detection-evidence.json`) and VehiDE annotation (`make_figures.py`); no new inference |
+| 16–21 | `derived/yolo-example-1…6.png`: pinned detector run through the production extractor path on six VehiDE held-out photos (`make_figures.py`; records in `derived/yolo-examples.json`) |
+| 22 | `derived/yolo-comparison-chart.png` (`make_charts.py`, figures from `docs/training/vehide-detector-comparison.md`). `12-yolo-comparison.png` is no longer used: its labels name other teams |
+| 23(a)(b) | `08-evidence-graph.png` |
+| 24(a)(b) | `15-fraud-explanation.png` |
+| 25, 26(a)(b) | `10-automated-tests.png`, `09-security-tests.png` |
+| 27–30 | `03`, `04`, `05`, `06` official claims (2, 2, 3 and 2 parts) |
+| 31, 32 | `07-review-action.png`, `08-review-audit.png` |
+| 33 | `16-evaluation-limitations.png` → `derived/16-evaluation-limitations-card.png` |
 
-Not used: `11-vehicle-damage-detection.png` (photo rights not verified), `12-yolo-comparison.png` and
-`16-evaluation-limitations.png` (designed renderings; the report gives the same figures as tables). The older diagrams
-`Architecture technique de VeriClaim concaténée.png` and `Architecture sécurisée de VeriClaim V6.png` were not used:
-they show controls that are not implemented (MinIO, MFA, malware scanning, tested backups).
+Figures 13–21 show VehiDE photographs (inspector stamp areas blurred in 16–21). They are included at the team's request; redistribution rights for that photo
+are still unverified, as noted in the report (Section 17).

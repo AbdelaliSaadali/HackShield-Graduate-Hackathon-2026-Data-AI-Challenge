@@ -1,4 +1,4 @@
-# VehiDE damage detectors: reLU YOLO26s vs TwinNeurons YOLO11n
+# VehiDE damage detectors: YOLO26s vs YOLO11n
 
 Date: 2026-12-10. Evaluation only: no training, fine-tuning, threshold choice or model selection was done on this
 split. **The production image path is unchanged** (SVG analysis; raster photos `unsupported`). Raw results:
@@ -14,11 +14,11 @@ split. **The production image path is unchanged** (SVG analysis; raster photos `
 - Extracted: **only** `validation/` (2,324 JPEG) and `0Val_via_annos.json` (sha256 `81895b80…f405`) into
   `var/external/vehide/raw/`. The 11,621 training images were not extracted.
 - Test split (`training/vehide_eval_split.py`, original bytes hard-linked, no resize): **2,322 images, 6,029 boxes**.
-  2 images are truncated (`24032020_094730image64439.jpg`, `24032020_140438image435324.jpg`) and excluded, as reLU
-  and TwinNeurons also did. No EXIF rotations, no unknown classes; 296 boxes clipped to the image, 1 degenerate box
+  2 images are truncated (`24032020_094730image64439.jpg`, `24032020_140438image435324.jpg`) and excluded, as the
+  authors of both models also did. No EXIF rotations, no unknown classes; 296 boxes clipped to the image, 1 degenerate box
   dropped. COCO annotations sha256 `b7b4a840…7da2`.
-- Both teams document this file as their **held-out test**, not used for training, early stopping or model
-  selection (reLU `eval/vision/README.md`; TwinNeurons `docs/MODEL_CARD.md` §A.4).
+- The authors of both models document this file as their **held-out test**, not used for training, early stopping
+  or model selection (sources in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)).
 
 | Class | broken_lamp | missing_part | dent | tear | puncture | scratch | broken_glass |
 |---|---|---|---|---|---|---|---|
@@ -37,12 +37,12 @@ interleaved in one process, so they shared the same machine load.
 
 | Model | File (sha256) | Licence in metadata |
 |---|---|---|
-| reLU YOLO26s, one-to-many head, exported by us in Colab | `vehide_yolo26s_o2m.onnx` (`1ba9eb61…6df3`) | AGPL-3.0 |
-| TwinNeurons YOLO11n, as published | `vehide-yolo.onnx` (`592505d7…fe36`) | AGPL-3.0 |
+| YOLO26s (third-party weights), one-to-many head, exported to ONNX by Admins7 | `vehide_yolo26s_o2m.onnx` (`1ba9eb61…6df3`) | AGPL-3.0 |
+| YOLO11n (third-party), as published | `vehide-yolo.onnx` (`592505d7…fe36`) | AGPL-3.0 |
 
 ## 3. Results (2,322 images each)
 
-| Metric | reLU YOLO26s | TwinNeurons YOLO11n | Difference (paired 95 % CI) |
+| Metric | YOLO26s | YOLO11n | Difference (paired 95 % CI) |
 |---|---|---|---|
 | **mAP50** | **0.496** [0.480, 0.515] | 0.441 [0.426, 0.459] | **+0.055 [+0.044, +0.068]** |
 | mAP75 | **0.324** | 0.276 | +0.048 |
@@ -53,16 +53,16 @@ interleaved in one process, so they shared the same machine load.
 | Macro recall @0.25 | **0.517** | 0.428 | +0.089 |
 | Class-agnostic P / R @0.25 | 0.557 / **0.460** | 0.567 / 0.360 | |
 | Damaged images with ≥ 1 correct box @0.25 | **80.4 %** | 71.6 % | +8.8 pt |
-| False positives per image @0.25 | 0.95 | **0.72** | TwinNeurons fewer |
-| Calibration error (ECE, detection level) | 0.035 | **0.010** | TwinNeurons better |
-| Latency p50 / p95 / p99 (ms) | 127 / 164 / 237 | **70 / 100 / 136** | TwinNeurons ~1.8× faster |
+| False positives per image @0.25 | 0.95 | **0.72** | YOLO11n fewer |
+| Calibration error (ECE, detection level) | 0.035 | **0.010** | YOLO11n better |
+| Latency p50 / p95 / p99 (ms) | 127 / 164 / 237 | **70 / 100 / 136** | YOLO11n ~1.8× faster |
 
 Only the mAP50 difference has a paired CI; the other differences are point estimates (their per-model CIs do not
 overlap for recall and F1).
 
 ### Per class (AP50 / AP50-95 / P@0.25 / R@0.25)
 
-| Class (n) | reLU YOLO26s | TwinNeurons YOLO11n |
+| Class (n) | YOLO26s | YOLO11n |
 |---|---|---|
 | broken_glass (396) | **0.818** / **0.615** / 0.860 / 0.793 | 0.773 / 0.565 / 0.781 / 0.722 |
 | missing_part (448) | **0.688** / **0.496** / 0.743 / 0.679 | 0.612 / 0.432 / 0.673 / 0.592 |
@@ -72,24 +72,24 @@ overlap for recall and F1).
 | tear (963) | **0.313** / **0.178** / 0.441 / 0.350 | 0.252 / 0.138 / 0.404 / 0.250 |
 | dent (971) | **0.297** / **0.139** / 0.459 / 0.340 | 0.240 / 0.108 / 0.467 / 0.236 |
 
-reLU has the higher AP50 and AP50-95 on **all 7 classes**. The class ranking is the same for both models.
+YOLO26s has the higher AP50 and AP50-95 on **all 7 classes**. The class ranking is the same for both models.
 
-### Main confusions at 0.25 (reLU; TwinNeurons shows the same pattern)
+### Main confusions at 0.25 (YOLO26s; YOLO11n shows the same pattern)
 
 dent → scratch 36, scratch → dent 19, tear → puncture 26, tear → scratch 26, puncture → tear 20. Missed boxes:
 scratch 1,516 / 2,377 (64 %), dent 606 / 971 (62 %), tear 569 / 963 (59 %).
 
-### Reproduction of the teams' own numbers
+### Reproduction of the published numbers
 
-reLU reported mAP50 0.503 / mAP50-95 0.321 on the same 2,322 images with Ultralytics' evaluator; we get 0.496 /
+The YOLO26s authors reported mAP50 0.503 / mAP50-95 0.321 on the same 2,322 images with Ultralytics' evaluator; we get 0.496 /
 0.318. The small gap is expected: they resized images to 640 before evaluating, and their evaluator and NMS differ
-slightly from ours. TwinNeurons reported 0.438 mAP50; we get 0.441. Both models therefore behave as published.
+slightly from ours. The YOLO11n authors reported 0.438 mAP50; we get 0.441. Both models therefore behave as published.
 
 ## 4. Recommendation
 
-**reLU YOLO26s is the better detector** and is the candidate to integrate. It is ahead on every accuracy metric
+**YOLO26s is the better detector** and is the candidate to integrate. It is ahead on every accuracy metric
 and every class, and its mAP50 lead (+0.055) is well outside bootstrap noise. It finds damage on 80 % of damaged
-photos, against 72 % for TwinNeurons.
+photos, against 72 % for YOLO11n.
 
 Its weaknesses:
 

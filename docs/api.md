@@ -1,4 +1,4 @@
-# VeriClaim API (M2)
+# VeriClaim API
 
 Machine-readable contract: [`docs/api/openapi.json`](api/openapi.json) (regenerate with `make openapi`).
 Interactive docs: run `make api` and open `http://127.0.0.1:8000/docs`.
@@ -49,6 +49,7 @@ Segregation of duties: nobody can claim or decide a review task on a claim they 
 | `GET /claims/{id}/decision` | access rule | **effective** decision: latest human final decision, else latest automated one; submitters get the reduced view | 200, 404, 409 `not_decided` |
 | `GET /claims/{id}/history` | staff + access rule | every automated decision and every reviewer action, in order | 200, 404 |
 | `GET /claims/{id}/evidence` | staff + access rule | frozen EvidenceStore snapshot (official schema) + sha256 | 200, 404 |
+| `GET /claims/{id}/evidence-graph` | staff + access rule | evidence graph of the latest automated decision (decision → rule → evidence/clause → source), built from stored records only; `?format=json\|dot\|markdown` | 200, 404 |
 | `GET /claims/{id}/audit` | auditor, admin | audit events for the claim + global chain check | 200, 404 |
 | `GET /audit/verify` | auditor, admin | `{chain_ok, events_checked, first_bad_event_id}` | 200 |
 | `GET /review/tasks` | reviewer, investigator, admin | open/claimed tasks in the caller's queues | 200 |

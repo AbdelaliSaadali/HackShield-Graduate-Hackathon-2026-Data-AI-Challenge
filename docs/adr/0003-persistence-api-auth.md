@@ -1,6 +1,6 @@
 # ADR-0003: Persistence, API, authentication and review (M2)
 
-Status: accepted (M2, 2026-12-10). Implements architecture.md V6.1 FR-09, FR-13, CT-015..018, CT-024.
+Status: accepted (M2, 2026-12-10). Implements the [design specification V6.1](../architecture/design-specification-v6.1.md) FR-09, FR-13, CT-015..018, CT-024.
 
 ## Context
 M1 ran the pipeline in memory from a CLI. M2 adds durable storage, an HTTP API, users with roles, a human review
@@ -26,7 +26,7 @@ ADR-0002) must hold unchanged, and the M1 CLI must keep working.
 5. **Raw files live in a content-checked object store** (`var/object-store`, mode 0600, opaque keys
    `CLM-…/art-<16 hex>`). Every read re-checks the sha256 recorded at intake (`artifact_integrity` on mismatch).
    The arbiter still receives only the canonical snapshot bytes, never raw documents or the database.
-6. **Authentication** adapted from Ed_and_eddy (scrypt, dummy hash against user enumeration by timing, lockout),
+6. **Authentication** adapted from a public fork of the starter ([THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md); scrypt, dummy hash against user enumeration by timing, lockout),
    upgraded to opaque bearer tokens stored as SHA-256 digests with expiry and revocation. No JWT: tokens must be
    revocable, and the API is the only verifier.
 7. **Authorization is one function** (`claim_access`) used by every claim route. It returns 404 rather than 403,

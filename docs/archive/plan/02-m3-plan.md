@@ -1,6 +1,13 @@
 # M3 plan: real-photo damage detection, evaluation, reviewer dashboard
 
-Status: **draft, awaiting approval** (2026-12-10). No M3 code is written until this plan is approved.
+> **Historical document (superseded).** This plan was written during development on 10 December 2026 and is kept for
+> traceability only. Names of other hackathon teams are replaced by neutral labels ("public fork A", …). Its status lines describe the project at that time, not the final state. Current status:
+> [docs/progress.md](../../progress.md). References to `architecture.md` now point to
+> [docs/architecture/design-specification-v6.1.md](../../architecture/design-specification-v6.1.md).
+
+Original status (10 December 2026): draft awaiting approval. Outcome: the plan was approved. A third-party YOLO26s
+detector was integrated behind a flag after a benchmark; the RF-DETR training kit was delivered but the Colab
+training run was not performed. Final status: [docs/progress.md](../../progress.md).
 Baseline: M2 checkpoint `6fa7608` (local tag `m2-checkpoint`), 301 tests passing.
 Architecture references: §6.5 (image/CV extractor), FR-12, FR-14, §18 evaluation, line 1545 (honest labelling).
 
@@ -41,22 +48,22 @@ macOS 15.7, Python 3.13. 103 GB of disk free.
 | `pillow` 13.0.0 | yes | decoding, EXIF orientation, decompression-bomb guard |
 | `opencv-python-headless` 5.1 | yes | **not needed**: letterbox + NMS in numpy |
 
-**Other teams' CV work** (permission granted; see reuse register):
+**Other teams' CV work** (permission granted; see THIRD_PARTY_NOTICES.md):
 
 | Team | What exists | Measured | Licence of weights | Use |
 |---|---|---|---|---|
-| TwinNeurons @ `cd35682` | `models/vehide-yolo.onnx` (YOLO11n, 10.7 MB, sha256 `592505d7…` matches their model card); numpy ONNX inference `vision/onnx_yolo.py` (185 lines); VIA→YOLO converter; Kaggle notebook | held-out VehiDE val: **mAP50 0.438**, P 0.544, R 0.430; dents R 0.235, scratches R 0.252; 101.6 ms per image on Colab CPU | **AGPL-3.0** (derived from Ultralytics YOLO11 weights) | **Baseline to beat** (eval only, never committed). Adapt the numpy letterbox/NMS code (upgrade below). |
+| public fork E @ `cd35682` | `models/vehide-yolo.onnx` (YOLO11n, 10.7 MB, sha256 `592505d7…` matches their model card); numpy ONNX inference `vision/onnx_yolo.py` (185 lines); VIA→YOLO converter; Kaggle notebook | held-out VehiDE val: **mAP50 0.438**, P 0.544, R 0.430; dents R 0.235, scratches R 0.252; 101.6 ms per image on Colab CPU | **AGPL-3.0** (derived from Ultralytics YOLO11 weights) | **Baseline to beat** (eval only, never committed). Adapt the numpy letterbox/NMS code (upgrade below). |
 | Their lesson | A global switch to the photo model broke official case 001: a photo-trained model cannot see SVG markers (correct decisions on dev fell from 100% to 67%) | – | – | Why we route by media type (R3) |
-| AIAC24 | frozen MobileNetV3 + linear head on **ground-truth crops** | damaged/clean crops F1 0.846; 7-class accuracy 0.671 | torchvision (BSD) | **Not a detector:** it scores given boxes, so its numbers are not comparable to ours. Idea only: a crop re-scorer is a later option. |
-| Ed_and_eddy | `evaluation/vehide.py` + `metrics.py`: VIA loader, class-agnostic greedy IoU≥0.5 matching, P/R/F1 | – | – | **Adapt** the VIA loader and matching, then add per-class AP, CIs, calibration |
-| EL_JARIDA, iGOV | `yolo11n-vehide.pt` (5.2 MB), `vehide_yolo.pt` YOLOv8s (21 MB, mAP50 0.313) | – | AGPL-3.0, and `.pt` needs torch | Not runnable here. Could be exported to ONNX in the cloud notebook and benchmarked |
-| ReLU, OneX | detector-eval script, ONNX YOLO provider, notebooks | – | – | Read for ideas, especially notebook steps |
+| public fork D | frozen MobileNetV3 + linear head on **ground-truth crops** | damaged/clean crops F1 0.846; 7-class accuracy 0.671 | torchvision (BSD) | **Not a detector:** it scores given boxes, so its numbers are not comparable to ours. Idea only: a crop re-scorer is a later option. |
+| public fork C | `evaluation/vehide.py` + `metrics.py`: VIA loader, class-agnostic greedy IoU≥0.5 matching, P/R/F1 | – | – | **Adapt** the VIA loader and matching, then add per-class AP, CIs, calibration |
+| public fork A, public fork H | `yolo11n-vehide.pt` (5.2 MB), `vehide_yolo.pt` YOLOv8s (21 MB, mAP50 0.313) | – | AGPL-3.0, and `.pt` needs torch | Not runnable here. Could be exported to ONNX in the cloud notebook and benchmarked |
+| public forks B and G | detector-eval script, ONNX YOLO provider, notebooks | – | – | Read for ideas, especially notebook steps |
 
 ## 3. Model strategy: decision D1 (needs your approval)
 
 | Option | What | Licence | Effort | Expected quality |
 |---|---|---|---|---|
-| **A. Benchmark the TwinNeurons ONNX** | import it into `var/models/` (gitignored), hash-pinned | **AGPL-3.0**: fine for local evaluation; shipping it in our repo or serving it through our API would put AGPL obligations on us | 0.5 day, no GPU | mAP50 ≈ 0.44 (their number; we re-measure) |
+| **A. Benchmark the public fork E ONNX** | import it into `var/models/` (gitignored), hash-pinned | **AGPL-3.0**: fine for local evaluation; shipping it in our repo or serving it through our API would put AGPL obligations on us | 0.5 day, no GPU | mAP50 ≈ 0.44 (their number; we re-measure) |
 | **B. Train our own RF-DETR-Nano/Small** on VehiDE in a cloud notebook (Kaggle free T4/P100), export ONNX | **Apache-2.0** code and base weights (verify again at training time); VehiDE Apache-2.0 | notebook 1 day + GPU run 4–8 h, which you start from your account | DETR models usually beat YOLO11n on small, low-contrast damage. Not guaranteed: we decide only on the held-out numbers |
 | C. Train our own YOLO11n | as B with Ultralytics | AGPL-3.0 | as B | ≈ A |
 
@@ -111,7 +118,7 @@ SVG ──────► M2 geometry adapter (unchanged)
 ```
 
 - **Adapter** `extractors/cv/`: a `DamageModel` protocol, `OnnxYolo` and `OnnxDetr` decoders (letterbox and NMS in
-  numpy, adapted from TwinNeurons with an attribution header), and `NullModel`. The model file is read and its
+  numpy, adapted from public fork E with an attribution header), and `NullModel`. The model file is read and its
   hash checked **before** the sandbox locks down; then no file or network access. ORT threads are capped.
 - **Three-state output** per detection and per image: `model_score ≥ t_high` → `detected`;
   `t_low ≤ score < t_high` → `uncertain`; below `t_low` → dropped, but counted. Thresholds are chosen **on the dev

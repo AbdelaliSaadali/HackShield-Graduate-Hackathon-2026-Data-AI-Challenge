@@ -1,6 +1,11 @@
 # VeriClaim: initial assessment and implementation plan
 
-Date: 2026-12-09. Status: **proposal for team review. No production code written yet.**
+> **Historical document (superseded).** This plan was written during development on 9 December 2026 and is kept for
+> traceability only. Names of other hackathon teams are replaced by neutral labels ("public fork A", …). Its status lines describe the project at that time, not the final state. Current status:
+> [docs/progress.md](../../progress.md). References to `architecture.md` now point to
+> [docs/architecture/design-specification-v6.1.md](../../architecture/design-specification-v6.1.md).
+
+Date: 2026-12-09. Original status: proposal for team review (since implemented; see the banner above).
 Inputs read in full: `architecture.md` (V6.1, 1693 lines), `AGENT_BOOTSTRAP_PROMPT.md`, and all official starter docs, schema and fixtures at `BendaoudHamza/HackShield-…@0209b9e4` (2026-12-08).
 
 ## 1. Confirmation of binding constraints
@@ -43,15 +48,15 @@ From the fixtures: all four cases share one `repair-estimate.txt` (1850 EUR, dat
 
 ## 3. Reuse plan per repository
 
-The details are in `docs/reuse-register.md`. Summary of what we adapt with attribution, given the reported owner permission:
+The details are in `THIRD_PARTY_NOTICES.md`. Summary of what we adapt with attribution, given the reported owner permission:
 
-1. **EL_JARIDA `image_agent.py`** (SVG sanitize → strip text → rasterize → colour-mask damage regions). This is the only honest image modality on the synthetic SVGs. It is our biggest gain on the 20-point multimodal criterion. Our upgrade: run it in a subprocess with a deadline, emit `image_region` bounding boxes as typed attributes, and label it "synthetic SVG analysis, not trained CV".
-2. **EL_JARIDA `estimate_agent.py`** instruction-line sanitizer and label/value patterns. Our upgrade: Decimal amounts, line spans as provenance, injection lines recorded as evidence (CT-013).
-3. **reLU `citations/validator.py`** L1/L2 structure. Our upgrade: L3 recomputes from the **trusted policy registry** with its own predicates and imports nothing from the arbiter. A static test enforces this.
-4. **Ed_and_eddy `extract.py`** subprocess runner (scrubbed env, kill on deadline). Our upgrade: a generation token so a late result cannot be committed after the deadline.
-5. **AIAC24** evaluation method (joint accuracy, dangerous-automatic count, Wilson and bootstrap CIs, code fingerprint). We implement it on our own held-out generator and our own labels.
-6. **TwinNeurons / CopyPasteFC / ONEX / IGOV / TwinVector**: ideas only (typed stage trace, stage timers, provider interface, BM25 → optional dense, reviewer UI layout).
-7. **Softmax** (`1427b3b8`): idea only. We take its split between data errors (no retry) and transient errors (bounded retry), and record failure kind in the trace. We reject its "send violations back to the arbiter and retry" loop.
+1. **public fork A `image_agent.py`** (SVG sanitize → strip text → rasterize → colour-mask damage regions). This is the only honest image modality on the synthetic SVGs. It is our biggest gain on the 20-point multimodal criterion. Our upgrade: run it in a subprocess with a deadline, emit `image_region` bounding boxes as typed attributes, and label it "synthetic SVG analysis, not trained CV".
+2. **public fork A `estimate_agent.py`** instruction-line sanitizer and label/value patterns. Our upgrade: Decimal amounts, line spans as provenance, injection lines recorded as evidence (CT-013).
+3. **public fork B `citations/validator.py`** L1/L2 structure. Our upgrade: L3 recomputes from the **trusted policy registry** with its own predicates and imports nothing from the arbiter. A static test enforces this.
+4. **public fork C `extract.py`** subprocess runner (scrubbed env, kill on deadline). Our upgrade: a generation token so a late result cannot be committed after the deadline.
+5. **public fork D** evaluation method (joint accuracy, dangerous-automatic count, Wilson and bootstrap CIs, code fingerprint). We implement it on our own held-out generator and our own labels.
+6. **public fork E / public fork F / public fork G / public fork H / public fork I**: ideas only (typed stage trace, stage timers, provider interface, BM25 → optional dense, reviewer UI layout).
+7. **public fork J** (`1427b3b8`): idea only. We take its split between data errors (no retry) and transient errors (bounded retry), and record failure kind in the trace. We reject its "send violations back to the arbiter and retry" loop.
 
 ## 4. P0 / P1 / P2 backlog
 
@@ -69,7 +74,7 @@ Owner placeholders: **A** backend/platform, **B** data and evidence, **C** ML/ex
 | B-08 | P0 | Blind arbiter (pure) + static import-denial test | `decision/arbiter.py` | D | CT-004 | B-05 | M |
 | B-09 | P0 | Independent validator (L1 existence, L2 integrity, L3 typed support, recomputation from the registry) | `decision/validator.py` | E | CT-005, CT-006, CT-008, CT-019 | B-06 | M |
 | B-10 | P0 | Deterministic pipeline + typed stage trace + offline CLI (`make demo`) + `results/example-decision.json` | `orchestration/` | A | 4 golden E2E tests, CT-021, CT-023 | B-03..B-09 | M |
-| B-11 | P0 | SVG image extractor (adapted EL_JARIDA) in a subprocess with deadline | `extractors/vision.py` | C | image tests, CT-014 (SVG) | B-02 | M |
+| B-11 | P0 | SVG image extractor (adapted public fork A) in a subprocess with deadline | `extractors/vision.py` | C | image tests, CT-014 (SVG) | B-02 | M |
 | B-12 | P0 | PostgreSQL schema + Alembic + repositories + transactional intake + idempotency + job lease | `storage/`, `intake/` | A | CT-016, CT-017, CT-024 | B-10, Docker | L |
 | B-13 | P0 | FastAPI endpoints, demo auth, RBAC, claim scoping, safe errors, rate/size limits | `api/`, `auth/` | A/E | CT-015, CT-018 | B-12 | L |
 | B-14 | P0 | Review service (versioned tasks, append-only actions) + hash-chained audit events | `review/`, `observability/audit.py` | A | CT-018, audit-chain test | B-12 | M |
