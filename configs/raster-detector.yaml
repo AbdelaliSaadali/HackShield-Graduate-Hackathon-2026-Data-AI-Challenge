@@ -1,0 +1,34 @@
+# Experimental raster (PNG/JPEG) damage detector. OFF by default.
+#
+# Enable for a run:   VERICLAIM_RASTER_DETECTOR=relu_yolo26s_o2m
+# Model file path:    VERICLAIM_RASTER_MODEL_PATH (default below, relative to the repo root)
+#
+# The model binary is NOT in Git: it is AGPL-3.0 (Ultralytics) and derived from VehiDE photos.
+# See docs/vision-raster-detector.md for provenance, licence obligations and limits.
+# Image predictions are supporting evidence only: they never establish coverage, payout or fraud.
+models:
+  relu_yolo26s_o2m:
+    description: "YOLO26s fine-tuned on VehiDE by team reLU; ONNX one-to-many head exported by Admins7"
+    source: "MEDBOUAYOUNE/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge@84ab55cc BRANCH_reLU models/vehide_yolo26s.pt"
+    source_weights_sha256: "159275888315d45e1d2c9354f7b6330471df2aa3400e382b02aed75c7120cdfb"
+    sha256: "1ba9eb619bebd965847d37a1f1ec67c9a187c2b77d443d85652b62dad79d6df3"
+    default_path: "var/external/models/relu/o2m_export/vehide_yolo26s_o2m.onnx"
+    license: "AGPL-3.0 (Ultralytics); training data VehiDE (Kaggle, listed Apache-2.0; third-party photos)"
+    classes: [broken_lamp, missing_part, dent, tear, puncture, scratch, broken_glass]
+    benchmark: "docs/training/vehide-detector-comparison.md (VehiDE held-out test: mAP50 0.496, mAP50-95 0.318)"
+
+# Operating points. Fixed BEFORE any evaluation and NOT tuned on the VehiDE test split.
+# detect: a box is reported. confident: a photo counts as clear visual support.
+# Anything below `confident` (or nothing at all) sends a coverage decision to human review.
+thresholds:
+  detect: 0.25
+  confident: 0.50
+  nms_iou: 0.70
+  max_detections: 100
+  max_reported: 20
+
+limits:
+  threads: 2
+  min_side_px: 64
+  max_pixels: 40000000
+  max_bytes: 20971520

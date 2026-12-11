@@ -1,0 +1,40 @@
+# Trusted, versioned machine-readable policy rules. Reviewed like code (ADR required to change).
+# Clause TEXT comes from the pinned contract file; this file only states how each clause applies.
+rule_version: policy-rules-v1
+
+trusted_sources:
+  # Startup refuses to load the registry if a pinned file changed (T-05, CT-007).
+  data/synthetic-dataset/policies.json: 4736d865aeca8514da997436f7613849780348d4d497a7ea11f43578da4efac1
+  data/synthetic-dataset/contracts/auto-policy-synthetic.md: b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed
+
+policies_file: data/synthetic-dataset/policies.json
+policy_version: synthetic-v1
+
+# Every synthetic product uses the single synthetic contract.
+product_contract:
+  auto-premium: auto-policy-synthetic
+  auto-standard: auto-policy-synthetic
+  auto-basic: auto-policy-synthetic
+
+contracts:
+  auto-policy-synthetic:
+    version: synthetic-v1
+    file: data/synthetic-dataset/contracts/auto-policy-synthetic.md
+    clauses:
+      C-01:
+        kind: coverage
+        incident_types: [collision]
+        coverage: collision_damage
+        # Facts a covered collision needs; their absence is a C-03 completeness gap.
+        required_evidence: [incident_description, repair_amount_total]
+      C-02:
+        kind: exclusion
+        incident_types: [mechanical_failure]
+        coverage: collision_damage
+        required_evidence: [incident_type, incident_description]
+      C-03:
+        kind: evidence_requirement
+      C-04:
+        kind: fraud_review
+      C-05:
+        kind: deductible

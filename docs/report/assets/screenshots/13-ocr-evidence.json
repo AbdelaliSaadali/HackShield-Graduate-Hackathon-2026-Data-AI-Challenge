@@ -1,0 +1,214 @@
+{
+  "input_pdf_sha256": "a72b53c9f66e3aa4b4fe24617f6af378129f3d48b76a70b30ace1dd30cf8860b",
+  "synthetic_document": "Generated from scripts/eval_ocr.py deterministic fixture with synthetic vehicle field",
+  "engine": "rapidocr",
+  "engine_version": "3.10.1",
+  "ocr_lines": [
+    {
+      "page": 1,
+      "line": 1,
+      "text": "Carrosserie Lefèvre & Fils",
+      "confidence": 0.99614,
+      "bbox": [
+        68.0,
+        70.0,
+        441.0,
+        103.0
+      ]
+    },
+    {
+      "page": 1,
+      "line": 2,
+      "text": "DEVIS DE RÉPARATION",
+      "confidence": 0.99758,
+      "bbox": [
+        66.0,
+        186.0,
+        434.0,
+        226.0
+      ]
+    },
+    {
+      "page": 1,
+      "line": 3,
+      "text": "Référence :DEV-2026-5064",
+      "confidence": 0.98412,
+      "bbox": [
+        68.0,
+        310.0,
+        474.0,
+        344.0
+      ]
+    },
+    {
+      "page": 1,
+      "line": 4,
+      "text": "Date :2026-05-16",
+      "confidence": 0.97388,
+      "bbox": [
+        68.0,
+        431.0,
+        331.0,
+        464.0
+      ]
+    },
+    {
+      "page": 1,
+      "line": 5,
+      "text": "Véhicule : Renault Clio",
+      "confidence": 0.98167,
+      "bbox": [
+        65.0,
+        548.0,
+        396.0,
+        584.0
+      ]
+    },
+    {
+      "page": 1,
+      "line": 6,
+      "text": "Zone : pare-chocs avant",
+      "confidence": 0.99675,
+      "bbox": [
+        66.0,
+        670.0,
+        420.0,
+        707.0
+      ]
+    },
+    {
+      "page": 1,
+      "line": 7,
+      "text": "Main-d'œuvre : 5 h — pièces et peinture",
+      "confidence": 0.98813,
+      "bbox": [
+        65.0,
+        788.0,
+        643.0,
+        827.0
+      ]
+    },
+    {
+      "page": 1,
+      "line": 8,
+      "text": "Montant total TTC: 11.867,45",
+      "confidence": 0.99339,
+      "bbox": [
+        66.0,
+        910.0,
+        496.0,
+        946.0
+      ]
+    }
+  ],
+  "isolated_result": {
+    "proposal": {
+      "claim_id": "CLM-OCR-EVAL",
+      "run_id": "run-ocr-eval",
+      "generation": "gen-1",
+      "source_artifact_id": "art-0000000000000000",
+      "source_artifact_sha256": "a72b53c9f66e3aa4b4fe24617f6af378129f3d48b76a70b30ace1dd30cf8860b",
+      "source_type": "pdf",
+      "claims": [
+        {
+          "field": "document_kind",
+          "value": "repair_estimate",
+          "statement": "The document is identified as: repair_estimate.",
+          "confidence": 0.95,
+          "locator": "page=1;line=1;ocr",
+          "quality_flags": [
+            "ocr_text"
+          ],
+          "extra": {
+            "reader": "pdf_text_layer+ocr:rapidocr",
+            "ocr_confidence": 0.996
+          }
+        },
+        {
+          "field": "repair_amount_total",
+          "value": "11867.45",
+          "statement": "The repair document states a total of 11867.45 EUR.",
+          "confidence": 0.99,
+          "locator": "page=1;line=8;ocr",
+          "quality_flags": [
+            "currency_assumed_eur",
+            "ocr_text"
+          ],
+          "extra": {
+            "currency": "EUR",
+            "ocr_confidence": 0.993
+          }
+        },
+        {
+          "field": "document_date",
+          "value": "2026-05-16",
+          "statement": "The repair document is dated 2026-05-16.",
+          "confidence": 0.974,
+          "locator": "page=1;line=4;ocr",
+          "quality_flags": [
+            "ocr_text"
+          ],
+          "extra": {
+            "ocr_confidence": 0.974
+          }
+        },
+        {
+          "field": "repaired_zones",
+          "value": [
+            "front"
+          ],
+          "statement": "The repair document lists the repaired zones.",
+          "confidence": 0.9,
+          "locator": "page=1;line=6;ocr",
+          "quality_flags": [
+            "ocr_text"
+          ],
+          "extra": {
+            "text": "pare-chocs avant",
+            "ocr_confidence": 0.997
+          }
+        },
+        {
+          "field": "document_reference",
+          "value": "DEV-2026-5064",
+          "statement": "The repair document carries a reference.",
+          "confidence": 0.98,
+          "locator": "page=1;line=3;ocr",
+          "quality_flags": [
+            "ocr_text"
+          ],
+          "extra": {
+            "ocr_confidence": 0.984
+          }
+        },
+        {
+          "field": "document_status",
+          "value": "ocr_text",
+          "statement": "The repair document is ocr text.",
+          "confidence": 1.0,
+          "locator": "document",
+          "quality_flags": [
+            "ocr_text"
+          ],
+          "extra": {
+            "reader": "pdf_text_layer+ocr:rapidocr",
+            "ocr": {
+              "engine": "rapidocr",
+              "pages": [
+                1
+              ],
+              "lines": 8,
+              "low_confidence_lines": 0
+            }
+          }
+        }
+      ],
+      "extractor_id": "document-extractor",
+      "extractor_version": "1.0.0",
+      "status": "partial",
+      "errors": []
+    },
+    "error": null
+  },
+  "captured_utc": "2026-12-10T23:09:50.889490+00:00"
+}

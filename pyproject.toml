@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vericlaim"
+version = "0.1.0"
+description = "VeriClaim: evidence-driven synthetic auto-claim adjudication prototype (HackShield 2026)"
+requires-python = ">=3.12"
+# M1 runtime dependencies only. Heavy AI/CV/OCR dependencies are optional extras
+# installed in later milestones (see docs/adr/0001-implementation-stack.md).
+dependencies = [
+  "pydantic==2.12.4",
+  "jsonschema==4.23.0",
+  "rank-bm25==0.2.2",
+  "pypdf==5.1.0",
+  "PyYAML==6.0.2",
+  "defusedxml==0.7.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.3.4",
+  "pytest-cov==6.0.0",
+  "ruff==0.8.4",
+]
+# M2: persistence + HTTP API (installed by `make setup`).
+api = [
+  "fastapi==0.166.0",
+  "uvicorn==0.56.0",
+  "SQLAlchemy==2.1.10",
+  "alembic==1.20.1",
+  "psycopg[binary]==3.3.10",
+  "httpx==0.29.0",
+  "python-multipart==0.0.34",
+]
+# M3: CPU inference of exported ONNX damage models + dataset/metric tooling. No torch here:
+# training runs only in Google Colab (training/colab/). numpy 2.3.5 is the last release with a
+# macOS x86_64 / cp313 wheel.
+vision = [
+  "onnxruntime==1.23.2",
+  "numpy==2.3.5",
+  "Pillow==13.0.0",
+]
+# Optional OCR fallback for scanned repair documents (OFF unless VERICLAIM_OCR_ENGINE=rapidocr).
+# RapidOCR 3.x (`rapidocr`, Apache-2.0): PP-OCRv6 multilingual models inside the wheel (no runtime download),
+# ONNX Runtime CPU. `rapidocr-onnxruntime` has no Python 3.13 build. Not installed by `make setup`
+# (`make setup-ocr`); tested for real in tests/unit/test_ocr_real_engine.py and scripts/eval_ocr.py.
+ocr = ["rapidocr>=3.10,<4", "Pillow>=10"]
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+addopts = "-q --strict-markers"
+markers = ["slow: subprocess-heavy tests"]
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["backend", "training"]
+# Generated from training/build_notebook.py (which is linted, as are the modules it embeds).
+extend-exclude = ["training/colab/*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI dependency markers are evaluated per request, not at definition time.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header", "fastapi.File", "fastapi.Form"]

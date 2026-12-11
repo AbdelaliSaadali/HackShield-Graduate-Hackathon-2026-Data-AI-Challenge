@@ -1,0 +1,28 @@
+# Explainable deterministic triage rules (architecture section 8.2). Versioned; ADR to change.
+# Weights express rule severity. They are engineering defaults, NOT calibrated probabilities,
+# and were not fitted to the four official cases' expected labels.
+rule_version: fraud-rules-v1
+method: noisy_or_over_material_signals
+
+thresholds:          # architecture section 8.3 defaults
+  medium: 0.30
+  high: 0.70
+
+amount_tolerance:
+  absolute_eur: "50.00"     # differences up to max(absolute, relative * larger) are consistent
+  relative: 0.10
+  severe_ratio: 2.0         # larger/smaller >= this ratio is a severe mismatch
+
+weights:
+  DOCUMENT_PREDATES_INCIDENT: 0.60   # a repair estimate dated before the declared event
+  AMOUNT_MISMATCH_SEVERE: 0.50
+  AMOUNT_MISMATCH: 0.25
+  INCIDENT_TYPE_CONFLICT: 0.40       # declared event type contradicted by the claimant's own description
+  DAMAGE_ZONE_CONFLICT: 0.20
+  UNTRUSTED_INSTRUCTION: 0.50        # instruction-like text aimed at automated processing
+  LOW_QUALITY_EVIDENCE: 0.00         # completeness/quality issue: never a fraud weight (C-03)
+  DOCUMENT_KIND_UNKNOWN: 0.00
+  IMAGE_DAMAGE_LOCATION_CONFLICT: 0.20  # damage clearly visible elsewhere than declared/estimated
+  NO_VISIBLE_DAMAGE: 0.00            # insufficient visual evidence, never proof of fraud (ADR-0002 amendment)
+  IMAGE_NOT_ANALYSED: 0.00
+  IMAGE_DAMAGE_UNCERTAIN: 0.00        # experimental photo detector below its confident threshold: review only

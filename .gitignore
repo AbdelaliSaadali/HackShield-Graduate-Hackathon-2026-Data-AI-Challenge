@@ -1,13 +1,46 @@
+# Environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Runtime data (synthetic runs, private artifact store, logs)
+var/
+
+# Secrets
 .env
 .env.*
 !.env.example
-__pycache__/
-.pytest_cache/
-.next/
-node_modules/
-data/raw/
-*.log
-participants-github.csv
-invite-results-*.csv
-HackShield-2026-Data-AI-participants.xlsx
-participants-email-list*.txt
+
+# Datasets and model weights: never committed
+data/vehide/*
+!data/vehide/README.md
+models/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.npz
+events.out.tfevents.*
+# Colab bundles (model + parity images) and Kaggle credentials files
+*.zip
+kaggle.json
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Large local design assets
+*.png
+
+# Generated run outputs (recreate with `make demo`)
+results/
+
+ADMINS7_MASTER_CONTEXT.md

@@ -1,0 +1,87 @@
+{
+  "input_filename": "1f8a7eabea09f162.jpg",
+  "original_validation_filename": "Thumbnailz1694878963926_af44ed80b2db18d994df638306edec09.jpg",
+  "source": "VehiDE Kaggle validation; COCO image ID 2223; annotation tear. Actual file bytes are PNG despite .jpg name. Underlying photo redistribution rights unverified: internal review only.",
+  "input_sha256": "1f8a7eabea09f16281d2ef230a2f6c89a6fe9c0e0f93a2dfbbb9853cab67cf53",
+  "model": {
+    "sha256": "1ba9eb619bebd965847d37a1f1ec67c9a187c2b77d443d85652b62dad79d6df3",
+    "input": [
+      "images",
+      640
+    ],
+    "classes": [
+      "broken_lamp",
+      "missing_part",
+      "dent",
+      "tear",
+      "puncture",
+      "scratch",
+      "broken_glass"
+    ],
+    "license": "AGPL-3.0 License (https://ultralytics.com/license)",
+    "version": "8.4.231",
+    "description": "Ultralytics YOLO26s model trained on /kaggle/working/vehide_yolo/data.yaml"
+  },
+  "configuration": {
+    "thresholds": {
+      "detect": 0.25,
+      "confident": 0.5,
+      "nms_iou": 0.7,
+      "max_detections": 100,
+      "max_reported": 20
+    },
+    "threads": 2,
+    "preprocessing": "640px letterbox RGB bilinear gray 114",
+    "provider": "CPUExecutionProvider"
+  },
+  "result": {
+    "method": "yolo-onnx-v1",
+    "model_id": "relu_yolo26s_o2m",
+    "model_sha256": "1ba9eb619bebd965847d37a1f1ec67c9a187c2b77d443d85652b62dad79d6df3",
+    "damage_detected": true,
+    "confident": false,
+    "categories": [
+      "tear"
+    ],
+    "max_score": 0.3041,
+    "detections": [
+      {
+        "label": "tear",
+        "score": 0.3041,
+        "box": [
+          54.8,
+          47.4,
+          78.0,
+          70.4
+        ]
+      },
+      {
+        "label": "tear",
+        "score": 0.2563,
+        "box": [
+          125.3,
+          65.3,
+          153.3,
+          82.1
+        ]
+      }
+    ],
+    "image_size": [
+      204,
+      153
+    ],
+    "thresholds": {
+      "detect": 0.25,
+      "confident": 0.5
+    }
+  },
+  "details": {
+    "model_license": "AGPL-3.0 (Ultralytics); training data VehiDE (Kaggle, listed Apache-2.0; third-party photos)",
+    "model_source": "MEDBOUAYOUNE/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge@84ab55cc BRANCH_reLU models/vehide_yolo26s.pt",
+    "inference_ms": 306.9,
+    "detections_total": 2,
+    "experimental": true,
+    "note": "Damage types only (no car zone, view or severity). Supporting evidence only."
+  },
+  "captured_utc": "2026-12-10T23:17:55.855733+00:00"
+}
